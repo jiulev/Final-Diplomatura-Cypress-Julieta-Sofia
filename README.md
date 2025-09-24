@@ -1,0 +1,93 @@
+⏩ **Proyecto de Automatización Cypress – Book Store Login**
+
+Este proyecto automatiza el login de la demo **Book Store** (https://demoqa.com/login) utilizando **Cypress 14.5.4** junto con **Cucumber/Gherkin** para la escritura de escenarios y el patrón **Page Object Model (POM)**.
+El flujo incluye la **creación de un usuario real vía API**, el **login exitoso** con ese usuario y un **login fallido** con credenciales no registradas, todo con datos generados dinámicamente mediante **Scenario Outline**.
+
+⏩ **Estructura de carpetas y archivos**
+
+El proyecto se basa en un repositorio que ya contenía la estructura de ejemplo.
+Dentro de esa estructura, yo agregué **nuevos archivos** y una **carpeta `ui`** para agrupar exclusivamente los step definitions de esta funcionalidad.
+
+⏩ **Archivos nuevos detallados**
+
+✅ **cypress/journeys/features/e2e/bookstore_login.feature**
+Contiene los escenarios Gherkin:
+
+- **Background**: crea un usuario válido por API antes de cada escenario.
+- **Scenario Outline 1 – Login con credenciales válidas**: usa el usuario creado dinámicamente.
+- **Scenario Outline 2 – Login con usuario no registrado**: prueba login inválido con datos generados que no se registran.
+
+✅ **cypress/journeys/step_definitions/ui/bookstore_login.steps.js**
+Step definitions que:
+- Generan credenciales aleatorias con `faker`.
+- Llaman al endpoint **POST /Account/v1/User** para crear el usuario.
+- Guardan las credenciales en variables de entorno de Cypress para que los escenarios las consuman.
+- Automatizan el login en la interfaz y validan perfil o mensaje de error.
+
+Creé la carpeta **`ui`** para mantener separados estos pasos de interfaz de usuario de otros steps del proyecto, evitando colisiones de nombres.
+
+✅ **cypress/pages/demoqa/LoginPage.js**
+Page Object con los selectores y métodos para:
+- Escribir usuario y contraseña
+- Click en el botón **Login**
+- Obtener mensaje de error
+
+✅ **cypress/pages/demoqa/ProfilePage.js**
+Page Object para leer el nombre de usuario que aparece en la página de perfil después del login.
+
+👉 **Variables de entorno**
+
+En `cypress.env.json` ya existían varias claves. Se agregaron dos para esta nueva funcionalidad:
+
+{
+  "DEV": {
+    "url_bookstore": "https://demoqa.com/login",
+    "url_bookstore_api": "https://demoqa.com/Account/v1"
+  },
+  "TST": {
+    "url_bookstore": "https://demoqa.com/login",
+    "url_bookstore_api": "https://demoqa.com/Account/v1"
+  }
+}
+
+Durante la ejecución se generan y almacenan dinámicamente:
+- `BOOK_USER` y `BOOK_PASS` → usuario y contraseña válidos creados por API.
+- `BOOK_USER_UNREG` y `BOOK_PASS_UNREG` → credenciales generadas pero no registradas, usadas en el escenario inválido.
+
+👉 **Flujo de los escenarios**
+
+**Background**
+- Genera usuario y password aleatorios.
+- Llama al API `/Account/v1/User` para registrar el usuario.
+- Genera otro par de credenciales no registradas.
+
+**Scenario Outline: Login con credenciales válidas**
+- Usa las variables `BOOK_USER` y `BOOK_PASS`.
+- Abre la página de login.
+- Completa el formulario y valida que aparece el perfil con el usuario.
+
+**Scenario Outline: Login con usuario no registrado**
+- Usa `BOOK_USER_UNREG` y `BOOK_PASS_UNREG`.
+- Intenta login y valida el mensaje *Invalid username or password!*.
+
+👉 **Ejecución**
+
+Instalar dependencias:
+npm install
+
+Abrir Cypress en modo interactivo (entorno DEV):
+npx cypress open --e2e --browser chrome -e ENV=DEV
+
+Ejecución en modo headless:
+npx cypress run --spec cypress/journeys/features/e2e/bookstore_login.feature -e ENV=DEV --browser chrome
+
+✍️ **Resumen**
+Este README explica las carpetas del proyecto base, los **archivos nuevos** que se agregaron para la automatización de Book Store, las **variables de entorno** utilizadas y el funcionamiento de los **Scenario Outline** que crean y utilizan usuarios dinámicos.
+
+
+
+📝Generar Reporte
+npx cypress run --browser chrome -e ENV=DEV
+npm run report
+
+
